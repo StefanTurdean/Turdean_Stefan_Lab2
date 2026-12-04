@@ -32,7 +32,19 @@ public class EditModel : PageModel
         }
         Book = book;
         ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+        "PublisherName");
+
+        ViewData["AuthorID"] = new SelectList(
+        _context.Set<Author>().Select(a => new
+        {
+            a.ID,
+            FullName = a.FirstName + " " + a.LastName
+        }),
+        "ID",
+        "FullName",
+        Book.AuthorID
+    );
+
         return Page();
     }
 

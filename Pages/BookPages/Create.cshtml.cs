@@ -30,6 +30,17 @@ public class CreateModel : PageModel
     {
         if (!ModelState.IsValid)
         {
+            ViewData["PublisherID"] = new SelectList(
+                _context.Set<Publisher>(), "ID", "PublisherName", Book.PublisherID);
+
+            ViewData["AuthorID"] = new SelectList(
+                _context.Set<Author>().Select(a => new
+                {
+                    a.ID,
+                    FullName = a.FirstName + " " + a.LastName
+                }),
+                "ID", "FullName", Book.AuthorID);
+
             return Page();
         }
 

@@ -37,9 +37,10 @@
             <td>
                 @Html.DisplayFor(model => item.Title)
             </td>
-            <td>
-                @Html.DisplayFor(model => item.Author)
-            </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Author.FirstName)
+                    @Html.DisplayFor(modelItem => item.Author.LastName)
+                </td>
             <td>
                 @Html.DisplayFor(model => item.Price)
             </td>
