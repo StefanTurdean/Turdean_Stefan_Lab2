@@ -16,11 +16,53 @@ public class IndexModel : PageModel
 
     public IList<Book> Book { get; set; } = default!;
 
-    public async Task OnGetAsync()
+    public string TitleSort { get; set; }
+    public string AuthorSort { get; set; }
+
+    public string CurrentFilter { get; set; }
+
+    public async Task OnGetAsync(string? sortOrder, string? searchString)
     {
+        TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+        AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+
+        CurrentFilter = searchString;
+
         Book = await _context.Book
-            .Include(b => b.Publisher)
             .Include(b => b.Author)
+            .Include(b => b.Publisher)
+            .AsNoTracking()
+            .OrderBy(b => b.Title)
             .ToListAsync();
+
+        if (!String.IsNullOrEmpty(searchString))
+        {
+            Book = Book.Where(s =>
+                s.Title.Contains(searchString) ||
+                (s.Author != null &&
+                    (s.Author.FirstName.Contains(searchString) ||
+                     s.Author.LastName.Contains(searchString))))
+                .ToList();
+        }
+
+        switch (sortOrder)
+        {
+            case "title_desc":
+                Book = Book.OrderByDescending(s => s.Title).ToList();
+                break;
+
+            case "author_desc":
+                Book = Book.OrderByDescending(s => s.Author?.FullName).ToList();
+                break;
+
+            case "author":
+                Book = Book.OrderBy(s => s.Author?.FullName).ToList();
+                break;
+
+            default:
+                Book = Book.OrderBy(s => s.Title).ToList();
+                break;
+        }
     }
 }
+
