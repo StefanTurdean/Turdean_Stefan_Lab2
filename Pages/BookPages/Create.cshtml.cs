@@ -32,27 +32,19 @@ public class CreateModel : BookCategoriesPageModel
     // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
     public async Task<IActionResult> OnPostAsync(string[] selectedCategories)
     {
-        var newBook = new Book();
+        Book.BookCategories = new List<BookCategory>();
+
         if (selectedCategories != null)
         {
-            newBook.BookCategories = new List<BookCategory>();
             foreach (var cat in selectedCategories)
             {
-                var catToAdd = new BookCategory
+                Book.BookCategories.Add(new BookCategory
                 {
                     CategoryID = int.Parse(cat)
-                };
-                newBook.BookCategories.Add(catToAdd);
+                });
             }
         }
-        Book.BookCategories = newBook.BookCategories;
-        _context.Book.Add(Book);
-        await _context.SaveChangesAsync();
-        return RedirectToPage("./Index");
-    }
 
-    public async Task<IActionResult> OnPostAsync()
-    {
         if (!ModelState.IsValid)
         {
             ViewData["PublisherID"] = new SelectList(
@@ -65,6 +57,8 @@ public class CreateModel : BookCategoriesPageModel
                     FullName = a.FirstName + " " + a.LastName
                 }),
                 "ID", "FullName", Book.AuthorID);
+
+            PopulateAssignedCategoryData(_context, Book);
 
             return Page();
         }
