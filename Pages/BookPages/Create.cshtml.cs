@@ -17,12 +17,22 @@ public class CreateModel : BookCategoriesPageModel
 
     public IActionResult OnGet()
     {
-        ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+        ViewData["PublisherID"] = new SelectList(
+            _context.Set<Publisher>(), "ID", "PublisherName");
+
+        var authors = _context.Author.Select(a => new
+        {
+            a.ID,
+            FullName = a.FirstName + " " + a.LastName
+        }).ToList();
+
+        ViewData["AuthorID"] = new SelectList(authors, "ID", "FullName");
 
         var book = new Book();
         book.BookCategories = new List<BookCategory>();
+
         PopulateAssignedCategoryData(_context, book);
+
         return Page();
     }
 
@@ -50,13 +60,13 @@ public class CreateModel : BookCategoriesPageModel
             ViewData["PublisherID"] = new SelectList(
                 _context.Set<Publisher>(), "ID", "PublisherName", Book.PublisherID);
 
-            ViewData["AuthorID"] = new SelectList(
-                _context.Set<Author>().Select(a => new
-                {
-                    a.ID,
-                    FullName = a.FirstName + " " + a.LastName
-                }),
-                "ID", "FullName", Book.AuthorID);
+            var authors = _context.Author.Select(a => new
+            {
+                a.ID,
+                FullName = a.FirstName + " " + a.LastName
+            }).ToList();
+
+            ViewData["AuthorID"] = new SelectList(authors, "ID", "FullName");
 
             PopulateAssignedCategoryData(_context, Book);
 
